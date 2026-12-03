@@ -1,52 +1,62 @@
-# Novamint — Finance Dashboard
+# Novamint
 
-Dashboard financiero en modo oscuro hecho con **React + Vite**, recreado pixel a pixel a partir de un diseño de UI.
+A dark-mode personal finance dashboard, built in React from a UI mockup.
 
-![Novamint dashboard](docs/screenshot.png)
+**[Live demo →](https://itzsecretproject.github.io/novamint-dashboard/)**
 
-## Características
+![Home](docs/home.png)
 
-- Layout calcado del diseño original (1100 px) que se **escala al ancho de la ventana**; vista **móvil** apilada por debajo de 760 px.
-- **Animado**: tarjetas que entran escalonadas, cifras que cuentan, barras que crecen, medidor que se dibuja, degradado vivo en el balance y brillo en las tarjetas.
-- **6 secciones** navegables (hash router, funciona en GitHub Pages):
-  - **Home** – el dashboard del diseño; cada botón ↗ lleva a su sección.
-  - **Analytics** – KPIs, cash flow interactivo (6M/12M con tooltip), categorías, gasto semanal, top comercios e insight.
-  - **Transactions** – buscador, filtros por tipo y categoría, lista agrupada por día y panel de detalle.
-  - **Payment** – contactos, teclado numérico (también con el teclado físico), envío con animación de éxito, facturas para pagar y transferencias recientes.
-  - **Plan** – metas con aporte (+$100), presupuestos con límite ajustable y proyección de ahorro con slider.
-  - **Cards** – carrusel de tarjetas con giro 3D (CVV), congelar, copiar número, límite mensual y ajustes con switches.
-- **Estado compartido**: enviar dinero o pagar una factura actualiza el balance, el saldo de la tarjeta y el historial en todas las secciones.
-- Notificaciones, ajustes y perfil en popovers.
-- Sin librerías de UI: componentes propios, SVG a mano y CSS plano. Tipografía **Google Sans**, iconos de [lucide](https://lucide.dev) y logos de [simple-icons](https://simpleicons.org).
+The home screen is a close recreation of the original design. The other five sections (Analytics, Transactions, Payment, Plan and Cards) aren't in the mockup, so I designed them to match it.
 
-## Uso
+| Analytics | Payment | Cards |
+| --- | --- | --- |
+| ![Analytics](docs/analytics.png) | ![Payment](docs/payment.png) | ![Cards](docs/cards.png) |
+
+## What you can do
+
+Everything runs on fake data held in memory. Actions on one page show up on the others: send $20 to Kenji and the balance on Home, the Visa card's balance, the transaction list and the card activity all update. A reload resets everything.
+
+- **Home**: hover the spending gauge, switch the budget chart between 3, 6 and 9 months, filter recent transactions.
+- **Analytics**: hover the cash-flow chart for monthly figures, switch between 6 and 12 months.
+- **Transactions**: search, filter by type or category, click a row to see its details.
+- **Payment**: pick a contact, enter an amount on the keypad (your keyboard works too) and send it. You can also pay upcoming bills.
+- **Plan**: add money to goals, drag sliders to change budget limits, and see the savings projection change with your monthly contribution.
+- **Cards**: flip a card to see its number and CVV, freeze it, change its monthly limit, toggle payment settings.
+
+## Running locally
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # genera dist/
+npm run dev
 ```
 
-## Deploy en GitHub Pages
+`npm run build` outputs a static site to `dist/`.
 
-El workflow `.github/workflows/deploy.yml` publica el sitio en cada push a `main`.
-En el repo: **Settings → Pages → Source: GitHub Actions**.
+## How it's put together
 
-## Estructura
+- **React 19 + Vite**, no UI kit or chart library. Charts are hand-written SVG and styles are one plain CSS file.
+- **Scaling**: the desktop layout is built at the mockup's 1100px width and scaled to the window with CSS `zoom`, so the proportions stay the same at any desktop size. Below 760px the cards stack into a single column.
+- **Routing** is hash-based (`#/cards`), so it works on GitHub Pages without a server.
+- **State** lives in a single `useReducer` store in `src/store.jsx`. All demo data is in `src/data.js`.
 
 ```
 src/
-  App.jsx                # router + escalado responsive
-  store.jsx              # estado compartido (balance, transacciones, tarjetas, metas…)
-  data.js                # todos los datos de ejemplo
-  styles.css             # estilos y animaciones
-  lib/                   # formato de dinero/fechas y hooks (count-up, router, tamaño)
-  components/            # Header, iconos, gráficos y piezas de UI
-  pages/                 # Home, Analytics, Transactions, Payment, Plan, Cards
+├── App.jsx          routing and scaling
+├── store.jsx        shared state and actions
+├── data.js          demo data
+├── styles.css
+├── lib/             formatting helpers and hooks
+├── components/      header, icons, charts, shared UI
+└── pages/           one file per section
 ```
 
-Para cambiar cifras, transacciones o avatares edita `src/data.js`.
+## Deployment
 
----
+Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`.
 
-Diseño de UI original usado como referencia; las fotos de avatar son de [randomuser.me](https://randomuser.me).
+## Credits
+
+- UI design: the original mockup this was rebuilt from. Credit to its designer.
+- Font: [Google Sans](https://fonts.google.com/specimen/Google+Sans)
+- Icons: [Lucide](https://lucide.dev); brand logos from [Simple Icons](https://simpleicons.org)
+- Avatars: [randomuser.me](https://randomuser.me)
