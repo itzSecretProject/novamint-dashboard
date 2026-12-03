@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
-import { Toast } from './components/ui'
+import { Toast } from './components/Toast'
 import { useHashRoute } from './lib/hooks'
 import Analytics from './pages/Analytics'
 import Cards from './pages/Cards'
@@ -8,7 +8,7 @@ import Home from './pages/Home'
 import Payment from './pages/Payment'
 import Plan from './pages/Plan'
 import Transactions from './pages/Transactions'
-import { StoreProvider } from './store'
+import { StoreProvider } from './store/StoreProvider'
 
 // The dashboard is laid out at the mockup's native 1100px width and scaled
 // to the viewport, so every proportion stays identical on any desktop size.

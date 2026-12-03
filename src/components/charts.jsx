@@ -1,45 +1,24 @@
 import { useId, useState } from 'react'
+import { niceDomain, smoothPath } from '../lib/chartMath'
 import { useSize } from '../lib/hooks'
 
 const PAD = { left: 34, right: 6, top: 10, bottom: 24 }
 
-/** Smooth path through points (Catmull-Rom → cubic Bézier). */
-function smooth(points) {
-  if (points.length < 2) return ''
-  let d = `M${points[0][0]} ${points[0][1]}`
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[i - 1] ?? points[i]
-    const p1 = points[i]
-    const p2 = points[i + 1]
-    const p3 = points[i + 2] ?? p2
-    const t = 0.18
-    const c1 = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t]
-    const c2 = [p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t]
-    d += ` C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${p2[0]} ${p2[1]}`
-  }
-  return d
-}
-
-/** Rounded [min, max] domain for the y axis. */
-function niceDomain(lo, hi, zero, ticks) {
-  const span = zero ? hi : hi - lo
-  const step = (10 ** Math.floor(Math.log10(span || 1)) / 2) * ticks
-  const min = zero ? 0 : Math.max(0, Math.floor((lo - span * 0.1) / (step / ticks)) * (step / ticks))
-  const max = min + Math.ceil((hi + span * 0.06 - min) / step) * step
-  return [min, max]
-}
+/** Columns top out below the plot edge to leave room for the value label. */
+const COLUMN_FILL_PCT = 86
 
 /**
  * Line / area chart with a hover crosshair.
- * series: [{ key, label, color, area }]
+ * `series`: [{ key, label, color, area?, dashed? }]
+ * `format(value, isAxis)` formats both axis ticks and tooltip values.
  */
 export function LineChart({ data, xKey, series, format = (v) => v, ticks = 4, zero = true, className = '' }) {
   const [ref, { width, height }] = useSize()
   const [hover, setHover] = useState(null)
-  const gid = useId().replace(/:/g, '')
+  const gradientId = useId().replace(/:/g, '')
 
   const values = data.flatMap((d) => series.map((s) => d[s.key]))
-  const [min, max] = niceDomain(Math.min(...values), Math.max(...values), zero, ticks)
+  const [min, max] = niceDomain(Math.min(...values), Math.max(...values), { zero, ticks })
   const w = Math.max(0, width - PAD.left - PAD.right)
   const h = Math.max(0, height - PAD.top - PAD.bottom)
   const x = (i) => PAD.left + (data.length === 1 ? w / 2 : (i / (data.length - 1)) * w)
@@ -54,7 +33,7 @@ export function LineChart({ data, xKey, series, format = (v) => v, ticks = 4, ze
         <svg width={width} height={height} aria-hidden="true">
           <defs>
             {series.map((s) => (
-              <linearGradient key={s.key} id={`${gid}-${s.key}`} x1="0" x2="0" y1="0" y2="1">
+              <linearGradient key={s.key} id={`${gradientId}-${s.key}`} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0%" stopColor={s.color} stopOpacity="0.28" />
                 <stop offset="100%" stopColor={s.color} stopOpacity="0" />
               </linearGradient>
@@ -66,15 +45,14 @@ export function LineChart({ data, xKey, series, format = (v) => v, ticks = 4, ze
           ))}
 
           {series.map((s) => {
-            const pts = data.map((d, i) => [x(i), y(d[s.key])])
-            const line = smooth(pts)
+            const line = smoothPath(data.map((d, i) => [x(i), y(d[s.key])]))
             return (
               <g key={s.key}>
                 {s.area && (
                   <path
                     className="lc__area"
                     d={`${line} L${x(data.length - 1)} ${PAD.top + h} L${x(0)} ${PAD.top + h} Z`}
-                    fill={`url(#${gid}-${s.key})`}
+                    fill={`url(#${gradientId}-${s.key})`}
                   />
                 )}
                 <path
@@ -116,15 +94,16 @@ export function LineChart({ data, xKey, series, format = (v) => v, ticks = 4, ze
 
       <div className="lc__x" style={{ left: PAD.left, right: PAD.right }}>
         {data.map((d, i) => (
-          <span key={d[xKey]} style={{ left: x(i) - PAD.left }} className={hover === i ? 'is-active' : ''}>
+          // x positions are ordinal and labels can repeat (Dec → Dec), so key by index
+          <span key={i} style={{ left: x(i) - PAD.left }} className={hover === i ? 'is-active' : ''}>
             {d[xKey]}
           </span>
         ))}
       </div>
 
       <div className="lc__hit" style={{ left: PAD.left - half, width: w + 2 * half }}>
-        {data.map((d, i) => (
-          <span key={d[xKey]} onMouseEnter={() => setHover(i)} />
+        {data.map((_, i) => (
+          <span key={i} onMouseEnter={() => setHover(i)} />
         ))}
       </div>
 
@@ -151,29 +130,30 @@ export function LineChart({ data, xKey, series, format = (v) => v, ticks = 4, ze
 export function ColumnChart({ data, xKey, yKey, format, highlight = 'max' }) {
   const [active, setActive] = useState(null)
   const max = Math.max(...data.map((d) => d[yKey]))
-  const avg = data.reduce((t, d) => t + d[yKey], 0) / data.length
-  const top = data.findIndex((d) => d[yKey] === max)
+  const avg = data.reduce((sum, d) => sum + d[yKey], 0) / data.length
+  const peakIndex = data.findIndex((d) => d[yKey] === max)
+  const heightPct = (value) => (value / max) * COLUMN_FILL_PCT
 
   return (
     <div className="cc" onMouseLeave={() => setActive(null)}>
       <div className="cc__plot" aria-hidden="true">
-        <div className="cc__avg" style={{ bottom: `${(avg / max) * 86}%` }}>
+        <div className="cc__avg" style={{ bottom: `${heightPct(avg)}%` }}>
           <span>avg {format(avg)}</span>
         </div>
       </div>
       {data.map((d, i) => {
-        const isHi = active === null ? highlight === 'max' && i === top : active === i
+        const isHighlighted = active === null ? highlight === 'max' && i === peakIndex : active === i
         return (
           <div key={d[xKey]} className="cc__col" onMouseEnter={() => setActive(i)}>
             <div className="cc__track">
-              {isHi && (
-                <span className="cc__tip" style={{ bottom: `calc(${(d[yKey] / max) * 86}% + 6px)` }}>
+              {isHighlighted && (
+                <span className="cc__tip" style={{ bottom: `calc(${heightPct(d[yKey])}% + 6px)` }}>
                   {format(d[yKey])}
                 </span>
               )}
               <span
-                className={`cc__bar${isHi ? ' is-hi' : ''}`}
-                style={{ height: `${(d[yKey] / max) * 86}%`, '--i': i }}
+                className={`cc__bar${isHighlighted ? ' is-hi' : ''}`}
+                style={{ height: `${heightPct(d[yKey])}%`, '--i': i }}
               />
             </div>
             <span className="cc__label">{d[xKey]}</span>
@@ -186,10 +166,10 @@ export function ColumnChart({ data, xKey, yKey, format, highlight = 'max' }) {
 
 /** Horizontal progress bar. */
 export function Progress({ value, max, color, className = '' }) {
-  const p = Math.min(100, (value / max) * 100)
+  const fillPct = Math.min(100, (value / max) * 100)
   return (
     <span className={`progress ${className}`}>
-      <span style={{ width: `${p}%`, background: color }} />
+      <span style={{ width: `${fillPct}%`, background: color }} />
     </span>
   )
 }

@@ -1,0 +1,147 @@
+/* Single-column layout below 760px (the `.is-mobile` class is set by App). */
+
+/* ---------- mobile ---------- */
+
+.is-mobile {
+  padding: 12px;
+  align-items: flex-start;
+}
+
+.is-mobile .frame {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 12px 16px;
+}
+
+.is-mobile .header {
+  flex-wrap: wrap;
+  height: auto;
+  row-gap: 14px;
+}
+
+.is-mobile .nav {
+  position: static;
+  order: 3;
+  width: 100%;
+  min-width: 0;
+  flex: 1 0 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.is-mobile .grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.is-mobile .area-income,
+.is-mobile .area-expense {
+  height: 100px;
+}
+.is-mobile .area-balance {
+  height: 210px;
+}
+.is-mobile .area-goal,
+.is-mobile .area-savings {
+  height: 139px;
+}
+.is-mobile .area-spending {
+  height: 312px;
+}
+.is-mobile .area-quick {
+  height: 128px;
+}
+.is-mobile .area-budget {
+  height: 301px;
+}
+.is-mobile .area-tx {
+  height: 453px;
+}
+.is-mobile .area-visa {
+  height: 208px;
+}
+
+.is-mobile .gauge {
+  left: 50%;
+  margin-left: -131px;
+}
+
+.is-mobile .bar {
+  width: 13%;
+}
+
+.is-mobile .budget__legend {
+  gap: 14px;
+}
+
+.is-mobile .grid {
+  height: auto;
+}
+
+.is-mobile .stat {
+  height: 100px;
+}
+
+.is-mobile .goal-tile {
+  height: 150px;
+}
+
+.is-mobile .area-flow,
+.is-mobile .area-projection {
+  height: 380px;
+}
+
+.is-mobile .area-week {
+  height: 270px;
+}
+
+.is-mobile .area-cats,
+.is-mobile .area-contacts,
+.is-mobile .area-list,
+.is-mobile .area-budgets,
+.is-mobile .area-activity {
+  max-height: 520px;
+}
+
+.is-mobile .area-list {
+  height: 520px;
+}
+
+.is-mobile .area-send {
+  min-height: 620px;
+}
+
+.is-mobile .area-show {
+  height: 380px;
+}
+
+.is-mobile .card-art {
+  width: 250px;
+  height: 157px;
+}
+
+.is-mobile .card-actions button {
+  flex-direction: column;
+  gap: 2px;
+  height: 52px;
+  font-size: 10.5px;
+}
+
+.is-mobile .panel__head {
+  flex-wrap: wrap;
+}
+
+.is-mobile .popover--notes {
+  width: min(330px, calc(100vw - 30px));
+  right: -60px;
+}
+
+.area-merch .mini-list {
+  flex: 1;
+  gap: 0;
+}
+
+.area-merch .mini-list li {
+  padding: 5px 6px;
+}

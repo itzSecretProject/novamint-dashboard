@@ -1,0 +1,482 @@
+/* Home dashboard (the original mockup). */
+
+/* ---------- total balance ---------- */
+
+.balance {
+  background:
+    radial-gradient(
+      55% 75% at 66% 22%,
+      rgba(244, 253, 255, 1) 0%,
+      rgba(232, 248, 255, 0.85) 30%,
+      rgba(214, 238, 253, 0) 70%
+    ),
+    radial-gradient(45% 60% at 0% 0%, rgba(132, 190, 255, 0.95) 0%, rgba(132, 190, 255, 0) 100%),
+    radial-gradient(35% 80% at 100% 55%, rgba(140, 195, 252, 0.95) 0%, rgba(140, 195, 252, 0) 100%),
+    radial-gradient(60% 55% at 50% 100%, rgba(160, 205, 255, 0.9) 0%, rgba(160, 205, 255, 0) 100%),
+    linear-gradient(135deg, #a5d0fb 0%, #c9e6fc 45%, #b4d8fb 100%);
+}
+
+.balance .card__title {
+  top: 24px;
+  color: #101215;
+}
+
+.balance__money {
+  top: 87px;
+  left: 17px;
+  font-size: 59px;
+  line-height: 64px;
+  letter-spacing: -1.4px;
+  color: #0a0c0f;
+}
+
+.balance__money .money__cents {
+  font-size: 37px;
+  letter-spacing: -0.4px;
+  color: #7f98ae;
+  margin-left: 0;
+}
+
+.balance__badges {
+  position: absolute;
+  left: 19px;
+  top: 169px;
+  display: flex;
+  gap: 7px;
+}
+
+.chip-light {
+  height: 20px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  background: #fff;
+  color: #1b1d20;
+  font-size: 10.5px;
+}
+
+.sparkline {
+  position: absolute;
+  right: 17px;
+  bottom: 18px;
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.4px;
+}
+
+.sparkline span {
+  width: 2px;
+  border-radius: 1px;
+  background: #0b0d11;
+}
+
+/* ---------- my goal / savings ---------- */
+
+.goal__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #2e3034;
+}
+
+.mini__money {
+  top: 88px;
+}
+
+.goal__target {
+  margin-left: 6px;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: #8b8886;
+}
+
+/* ---------- top spending ---------- */
+
+.gauge {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  overflow: visible;
+}
+
+.gauge__seg {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.spending__total {
+  position: absolute;
+  top: 161px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.4px;
+  color: #fff;
+}
+
+.legend {
+  position: absolute;
+  top: 216px;
+  left: 18px;
+  right: 18px;
+}
+
+.legend li {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: #e2e0de;
+  cursor: default;
+}
+
+.legend i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 10px 0 2px;
+}
+
+.legend b {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+/* ---------- quick transfer ---------- */
+
+.quick .card__title {
+  top: 20px;
+}
+
+.quick__row {
+  position: absolute;
+  top: 57px;
+  left: 18px;
+  display: flex;
+  gap: 6px;
+}
+
+.quick__contact {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e9e7e3;
+  transition: transform 0.2s;
+}
+
+.quick__contact img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quick__contact:hover {
+  transform: translateY(-2px);
+}
+
+.quick__send {
+  width: 50px;
+  height: 52px;
+  margin-left: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #2b2b2d;
+  color: #f1efed;
+  transition: background 0.2s;
+}
+
+.quick__send:hover {
+  background: #363638;
+}
+
+/* ---------- budget ---------- */
+
+.budget__range {
+  position: absolute;
+  top: 24px;
+  right: 66px;
+  font-size: 12px;
+  color: #e3e1df;
+  z-index: 2;
+}
+
+.budget__range > button {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown {
+  position: absolute;
+  top: 26px;
+  right: -6px;
+  min-width: 108px;
+  padding: 4px;
+  background: #2a2827;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown button {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.dropdown button:hover,
+.dropdown button.is-active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.chart {
+  position: absolute;
+  left: 18px;
+  right: 17px;
+  top: 82px;
+  height: 138px;
+}
+
+.chart__y span {
+  position: absolute;
+  left: 0;
+  font-size: 10px;
+  line-height: 12px;
+  color: #cdcbc9;
+  transform: translateY(calc(50% - 3px));
+}
+
+.chart__bars {
+  position: absolute;
+  inset: 0 0 0 31px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.bar {
+  position: relative;
+  cursor: pointer;
+  width: 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.bar__stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  transition: opacity 0.2s;
+}
+
+.bar__stack span {
+  display: block;
+  border-radius: 5px;
+  transition: height 0.4s ease;
+}
+
+.chart__bars:hover .bar__stack {
+  opacity: 0.55;
+}
+
+.chart__bars .bar:hover .bar__stack {
+  opacity: 1;
+}
+
+.bar__label {
+  position: absolute;
+  pointer-events: none;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 12px;
+  color: #d1cfcd;
+}
+
+.bar__tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: #fff;
+  color: #111;
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  z-index: 2;
+}
+
+.bar:hover .bar__tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.budget__legend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 270px;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  font-size: 10.5px;
+  line-height: 12px;
+  color: #cbc9c7;
+}
+
+.budget__legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.budget__legend i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+/* ---------- transaction history ---------- */
+
+.tx .card__title {
+  top: 24px;
+}
+
+.tx__toolbar {
+  position: absolute;
+  top: 70px;
+  left: 18px;
+  right: 21px;
+  height: 33px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tabs {
+  height: 33px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 17px;
+  background: #322f2f;
+}
+
+.tabs button {
+  height: 27px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  color: #8f8c8a;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.tabs button:hover:not(.is-active) {
+  color: #d8d6d4;
+}
+
+.tabs button.is-active {
+  background: #fff;
+  color: #121212;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  color: #e9e7e5;
+}
+
+.tx__list {
+  position: absolute;
+  top: 115px;
+  left: 18px;
+  right: 18px;
+}
+
+.tx__row {
+  height: 63px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.tx__row:hover .tx__icon {
+  background: #3d3d3d;
+}
+
+/* ---------- visa card ---------- */
+
+.visa {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(
+      110% 75% at 100% 0%,
+      rgba(165, 196, 219, 0.95) 0%,
+      rgba(122, 152, 186, 0.8) 28%,
+      rgba(84, 104, 140, 0.45) 55%,
+      rgba(60, 74, 104, 0) 85%
+    ),
+    linear-gradient(180deg, #55678a 0%, #333a4f 36%, #1a181c 68%, #100d0c 100%);
+}
+
+.visa > svg {
+  position: absolute;
+  top: 25px;
+  left: 18px;
+}
+
+.visa__money {
+  top: 106px;
+  font-size: 38px;
+  line-height: 44px;
+  letter-spacing: -0.6px;
+}
+
+.visa__money .money__cents {
+  font-size: 34px;
+  letter-spacing: -0.4px;
+  color: #6f707b;
+  margin-left: 0;
+}
+
+.visa__chips {
+  position: absolute;
+  top: 168px;
+  left: 17px;
+  display: flex;
+  gap: 6px;
+}
+
+.visa__chips span {
+  height: 20px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 10.5px;
+  color: #e9e7e5;
+}

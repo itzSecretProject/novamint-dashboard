@@ -1,0 +1,212 @@
+/* Line, column and progress charts. */
+
+/* ---------- charts ---------- */
+
+.lc {
+  position: relative;
+  min-height: 0;
+}
+
+.lc svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.lc__grid {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-dasharray: 3 5;
+}
+
+.lc__line {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lc__line:not([stroke-dasharray]) {
+  stroke-dasharray: 1;
+  animation: draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s backwards;
+}
+
+.lc__area {
+  animation: fade-in 1s ease 0.7s backwards;
+}
+
+.lc__cross {
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-dasharray: 3 3;
+}
+
+.lc__y {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: #8b8886;
+  pointer-events: none;
+}
+
+.lc__x {
+  position: absolute;
+  bottom: 0;
+  height: 14px;
+  pointer-events: none;
+}
+
+.lc__x span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  color: #8b8886;
+  transition: color 0.2s;
+}
+
+.lc__x span.is-active {
+  color: #fff;
+}
+
+.lc__hit {
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  display: flex;
+}
+
+.lc__hit span {
+  flex: 1;
+  cursor: crosshair;
+}
+
+.lc__tip {
+  position: absolute;
+  z-index: 3;
+  min-width: 132px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  font-size: 11px;
+  transform: translate(12px, -50%);
+  pointer-events: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.lc__tip.is-left {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+
+.lc__tip strong {
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+.lc__tip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #4a4846;
+}
+
+.lc__tip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  outline: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.lc__tip b {
+  margin-left: auto;
+  padding-left: 10px;
+  color: #111;
+  font-weight: 600;
+}
+
+.cc {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+
+.cc__plot {
+  position: absolute;
+  inset: 0 0 24px 0;
+  pointer-events: none;
+}
+
+.cc__avg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+  z-index: 1;
+}
+
+.cc__avg span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  font-size: 10px;
+  color: #8b8886;
+}
+
+.cc__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.cc__track {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cc__bar {
+  width: 100%;
+  max-width: 56px;
+  border-radius: 9px;
+  background: #3e4146;
+  transform-origin: bottom;
+  animation: grow-y 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(350ms + var(--i, 0) * 60ms);
+  transition: background 0.25s;
+}
+
+.cc__bar.is-hi {
+  background: #bfe1fb;
+}
+
+.cc__tip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 22px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #fff;
+  color: #111;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 2;
+  animation: pop 0.2s ease;
+}
+
+.cc__label {
+  height: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: #b9b7b5;
+}

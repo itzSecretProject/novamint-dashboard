@@ -8,8 +8,8 @@ A dark-mode personal finance dashboard, built in React from a UI mockup.
 
 The home screen is a close recreation of the original design. The other five sections (Analytics, Transactions, Payment, Plan and Cards) aren't in the mockup, so I designed them to match it.
 
-| Analytics | Payment | Cards |
-| --- | --- | --- |
+| Analytics                        | Payment                      | Cards                    |
+| -------------------------------- | ---------------------------- | ------------------------ |
 | ![Analytics](docs/analytics.png) | ![Payment](docs/payment.png) | ![Cards](docs/cards.png) |
 
 ## What you can do
@@ -30,29 +30,39 @@ npm install
 npm run dev
 ```
 
-`npm run build` outputs a static site to `dist/`.
+| Command         | What it does                                                                            |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `npm run dev`   | Dev server with hot reload                                                              |
+| `npm test`      | Unit tests (Vitest) for the formatting helpers, transaction maths and the state reducer |
+| `npm run lint`  | [oxlint](https://oxc.rs)                                                                |
+| `npm run check` | Formatting, lint and tests, the same checks CI runs                                     |
+| `npm run build` | Static site in `dist/`                                                                  |
 
 ## How it's put together
 
-- **React 19 + Vite**, no UI kit or chart library. Charts are hand-written SVG and styles are one plain CSS file.
+- **React 19 + Vite**, no UI kit or chart library. Charts are hand-written SVG, styles are plain CSS split by concern.
 - **Scaling**: the desktop layout is built at the mockup's 1100px width and scaled to the window with CSS `zoom`, so the proportions stay the same at any desktop size. Below 760px the cards stack into a single column.
 - **Routing** is hash-based (`#/cards`), so it works on GitHub Pages without a server.
-- **State** lives in a single `useReducer` store in `src/store.jsx`. All demo data is in `src/data.js`.
+- **State** is one `useReducer` store. The reducer is pure (ids and timestamps are made by the action creators) so it is unit tested without React. Components read `state` and call `actions` through `useStore()`.
+- **Data**: every number, name and image the UI shows comes from `src/data.js`.
 
 ```
 src/
-├── App.jsx          routing and scaling
-├── store.jsx        shared state and actions
-├── data.js          demo data
-├── styles.css
-├── lib/             formatting helpers and hooks
-├── components/      header, icons, charts, shared UI
-└── pages/           one file per section
+├── App.jsx                layout scaling and page switch
+├── data.js                demo data
+├── store/
+│   ├── reducer.js         pure state transitions
+│   ├── StoreProvider.jsx  action creators + context provider
+│   └── context.js         useStore()
+├── lib/                   formatting, transaction maths, keypad input, chart geometry, hooks
+├── components/            header, cards, charts, controls and other shared pieces
+├── pages/                 one file per section
+└── styles/                base, layout, components, motion, mobile, plus one file per page
 ```
 
 ## Deployment
 
-Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`.
+Every push and pull request runs formatting, lint, tests and a build (`.github/workflows/ci.yml`). Pushes to `main` that pass are published to GitHub Pages.
 
 ## Credits
 

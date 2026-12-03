@@ -1,0 +1,90 @@
+/* Analytics page. */
+
+.grid--analytics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 100px 300px 250px;
+  grid-template-areas:
+    '.    .    .     .'
+    'flow flow flow  cat'
+    'week week merch insight';
+}
+
+.area-flow {
+  grid-area: flow;
+}
+.area-cat {
+  grid-area: cat;
+}
+.area-week {
+  grid-area: week;
+}
+.area-merch {
+  grid-area: merch;
+}
+.area-insight {
+  grid-area: insight;
+}
+
+.cat__total {
+  margin: 4px 0 14px;
+}
+
+.cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.cat-list__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: #e2e0de;
+}
+
+.cat-list__top span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cat-list__top i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.cat-list__top b {
+  font-weight: 500;
+}
+
+.insight {
+  color: #0b0d10;
+  background:
+    radial-gradient(70% 60% at 70% 15%, rgba(244, 253, 255, 1) 0%, rgba(214, 238, 253, 0) 70%),
+    radial-gradient(60% 70% at 0% 100%, rgba(132, 190, 255, 0.9) 0%, rgba(132, 190, 255, 0) 100%),
+    linear-gradient(135deg, #a5d0fb 0%, #c9e6fc 55%, #b4d8fb 100%);
+}
+
+.insight .panel__title {
+  color: #0b0d10;
+}
+
+.insight__text {
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.38;
+  letter-spacing: -0.2px;
+}
+
+.insight__text b {
+  font-weight: 600;
+}
+
+.insight .pill-btn--dark {
+  align-self: flex-start;
+  background: #0b0d10;
+  color: #fff;
+}

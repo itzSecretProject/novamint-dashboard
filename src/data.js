@@ -1,4 +1,6 @@
-/* All demo data for the dashboard. Edit freely. */
+/**
+ * Demo data. Every number, name and image the UI shows comes from this file.
+ */
 
 export const user = {
   name: 'Emma Wilson',
@@ -31,8 +33,9 @@ export const stats = {
   expense: { value: 1359, change: 2, trend: 'down' },
 }
 
+export const balance = 25230
+
 export const balanceInfo = {
-  start: 25230,
   change: 10,
   delta: '+ $2,780.00',
   // Heights (px) of the mini activity chart in the Total balance card
@@ -105,6 +108,8 @@ export const contacts = [
   },
   { id: 'noah', name: 'Noah Becker', handle: '@noahb', avatar: 'https://randomuser.me/api/portraits/men/22.jpg' },
 ]
+
+export const contactsById = Object.fromEntries(contacts.map((c) => [c.id, c]))
 
 /* ---------- money ---------- */
 
@@ -373,6 +378,21 @@ export const budgets = [
 ]
 
 /* ---------- analytics ---------- */
+
+export const kpis = [
+  { id: 'income', title: 'Income', value: 4812, change: 8, trend: 'up' },
+  { id: 'expenses', title: 'Expenses', value: 2604, change: 13, trend: 'down' },
+  { id: 'saved', title: 'Saved', value: 2208, change: 21, trend: 'up' },
+]
+
+export const netWorthChange = 10
+
+export const weeklyChange = -8
+
+export const transactionTrends = {
+  moneyIn: { change: 14, trend: 'up' },
+  moneyOut: { change: 6, trend: 'down' },
+}
 
 export const cashflow = [
   { m: 'Dec', income: 3.1, expense: 2.4 },

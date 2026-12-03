@@ -54,7 +54,7 @@ export function LogoMark({ size = 24 }) {
 }
 
 /* ---------- navigation ---------- */
-export const navIcons = {
+const NAV_ICONS = {
   home: (p) => (
     <Svg {...p}>
       <path {...stroke} d="M4 10.2 12 4l8 6.2V18a2 2 0 0 1-2 2h-3.5v-5.5h-5V20H6a2 2 0 0 1-2-2v-7.8Z" />
@@ -153,7 +153,7 @@ const brandPath = (icon) => (p) => (
   </Svg>
 )
 
-export const brandIcons = {
+const BRAND_ICONS = {
   adobe: (p) => (
     <Svg {...p}>
       <path
@@ -202,11 +202,17 @@ export const brandIcons = {
   youtube: brandPath(siYoutube),
 }
 
-export const VisaLogo = ({ height = 18 }) => (
-  <svg height={height} viewBox="0 8.12 24 7.76" aria-label="Visa" role="img">
-    <path d={siVisa.path} fill="#fff" />
-  </svg>
-)
+/** Icon for a main-navigation entry (`home`, `analytics`, …). */
+export function NavIcon({ name, ...props }) {
+  const Icon = NAV_ICONS[name]
+  return Icon ? <Icon {...props} /> : null
+}
+
+/** Merchant logo by key (`netflix`, `apple`, …). Renders nothing for unknown brands. */
+export function BrandIcon({ name, ...props }) {
+  const Icon = BRAND_ICONS[name]
+  return Icon ? <Icon {...props} /> : null
+}
 
 export const MastercardLogo = ({ height = 22 }) => (
   <svg height={height} viewBox="0 0 38 24" aria-label="Mastercard" role="img">

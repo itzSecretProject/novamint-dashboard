@@ -11,108 +11,104 @@ import {
   ShoppingBag,
   Snowflake,
 } from 'lucide-react'
-import { useState } from 'react'
-import { MastercardLogo, VisaMark } from '../components/icons'
-import { CountUp, Money, Toggle, TxIcon } from '../components/ui'
+import { useEffect, useState } from 'react'
+import { Toggle } from '../components/controls'
+import { CountUp } from '../components/Money'
+import { PaymentCard } from '../components/PaymentCard'
+import { TransactionIcon } from '../components/TransactionIcon'
+import { palette } from '../data'
 import { money, pct, signedMoney, txDate } from '../lib/format'
 import { navigate, useCountUp } from '../lib/hooks'
-import { useStore } from '../store'
+import { sumSpending } from '../lib/transactions'
+import { useStore } from '../store/context'
 
-function Chip() {
-  return (
-    <svg className="card-art__chip" width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="33" height="25" rx="5" fill="url(#chipg)" stroke="rgba(0,0,0,.25)" />
-      <path d="M0 9h11v8H0M34 9H23v8h11M11 0v26M23 0v26M11 13h12" stroke="rgba(0,0,0,.28)" fill="none" />
-      <defs>
-        <linearGradient id="chipg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#efe3c2" />
-          <stop offset="1" stopColor="#b8a275" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
+const COPIED_FEEDBACK_MS = 1500
+const LIMIT_WARN_RATIO = 0.85
+const LIMIT_RANGE = { min: 500, max: 10000, step: 100 }
+const MAX_STAGGER = 10
+
+const CARD_SETTINGS = [
+  { key: 'online', label: 'Online payments', hint: 'Shops and subscriptions', icon: ShoppingBag },
+  { key: 'contactless', label: 'Contactless', hint: 'Tap to pay in stores', icon: Nfc },
+  { key: 'atm', label: 'ATM withdrawals', hint: 'Cash from any ATM', icon: Landmark },
+  { key: 'international', label: 'International', hint: 'Payments abroad', icon: Globe },
+]
+
+/** Signed distance from the active card, wrapping so the carousel loops. */
+function carouselOffset(index, active, count) {
+  let offset = index - active
+  if (offset > count / 2) offset -= count
+  if (offset < -count / 2) offset += count
+  return offset
 }
 
-function CardArt({ card, flipped, onClick, style, className = '' }) {
-  const dark = card.theme === 'light' ? '#0b0d10' : '#fff'
-  return (
-    <div className={`card-art card-art--${card.theme} ${flipped ? 'is-flipped' : ''} ${className}`} style={style}>
-      <button type="button" className="card-art__inner" onClick={onClick} aria-label={`${card.label} •${card.last4}`}>
-        <span className="card-art__face card-art__front">
-          <span className="card-art__row">
-            {card.brand === 'mastercard' ? <MastercardLogo height={24} /> : <VisaMark height={17} color={dark} />}
-            <span className="card-art__label">{card.label}</span>
-          </span>
-          <span className="card-art__row card-art__mid">
-            <Chip />
-            <Nfc size={20} strokeWidth={1.6} />
-          </span>
-          <Money value={card.balance} className="money--flow card-art__balance" as="span" />
-          <span className="card-art__row card-art__bottom">
-            <span>•••• {card.last4}</span>
-            <span>{card.expiry}</span>
-          </span>
-        </span>
-        <span className="card-art__face card-art__back">
-          <span className="card-art__stripe" />
-          <span className="card-art__sig">
-            <span>Emma Wilson</span>
-            <b>{card.cvv}</b>
-          </span>
-          <span className="card-art__number">{card.number}</span>
-          <span className="card-art__row card-art__bottom">
-            <span>Valid thru {card.expiry}</span>
-            <span>CVV {card.cvv}</span>
-          </span>
-        </span>
-        {card.frozen && (
-          <span className="card-art__frozen">
-            <Snowflake size={22} /> Frozen
-          </span>
-        )}
-      </button>
-    </div>
-  )
-}
-
-function Showcase({ active, setActive }) {
-  const { state, act } = useStore()
-  const [flipped, setFlipped] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const cards = state.cards
-  const card = cards[active]
-
-  const go = (i) => {
-    setFlipped(false)
-    setActive((i + cards.length) % cards.length)
+function carouselStyle(offset) {
+  const distance = Math.abs(offset)
+  return {
+    transform: `translateX(calc(-50% + ${offset * 64}%)) scale(${1 - distance * 0.16})`,
+    zIndex: 10 - distance,
+    opacity: distance > 1 ? 0 : 1 - distance * 0.45,
   }
+}
 
-  const copy = async () => {
+/* ---------- Showcase ---------- */
+
+function useCopyFeedback() {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return undefined
+    const timer = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  const copy = async (text) => {
     try {
-      await navigator.clipboard.writeText(card.number.replace(/\s/g, ''))
+      await navigator.clipboard.writeText(text)
     } catch {
-      /* clipboard may be blocked; still show feedback */
+      // Clipboard access can be denied (e.g. insecure context); the feedback still helps.
     }
     setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
   }
 
-  const actions = [
+  return [copied, copy]
+}
+
+function Showcase({ activeIndex, onActiveIndexChange }) {
+  const { state, actions } = useStore()
+  const [flipped, setFlipped] = useState(false)
+  const [copied, copy] = useCopyFeedback()
+  const { cards } = state
+  const card = cards[activeIndex]
+  const totalBalance = cards.reduce((sum, c) => sum + c.balance, 0)
+
+  const showCard = (index) => {
+    setFlipped(false)
+    onActiveIndexChange((index + cards.length) % cards.length)
+  }
+
+  const quickActions = [
     {
       id: 'freeze',
       icon: Snowflake,
       label: card.frozen ? 'Unfreeze' : 'Freeze',
-      on: card.frozen,
-      run: () => act('freeze', { id: card.id }),
+      isOn: card.frozen,
+      run: () => actions.toggleCardFrozen(card.id),
     },
     {
       id: 'details',
       icon: Eye,
       label: flipped ? 'Hide details' : 'Details',
-      on: flipped,
+      isOn: flipped,
       run: () => setFlipped((f) => !f),
     },
-    { id: 'copy', icon: Copy, label: copied ? 'Copied!' : 'Copy number', on: copied, run: copy },
+    {
+      id: 'copy',
+      icon: Copy,
+      label: copied ? 'Copied!' : 'Copy number',
+      isOn: copied,
+      run: () => copy(card.number.replace(/\s/g, '')),
+    },
     { id: 'pay', icon: Send, label: 'Send money', run: () => navigate('payment') },
   ]
 
@@ -122,7 +118,7 @@ function Showcase({ active, setActive }) {
         <div className="panel__heading">
           <h2 className="panel__title">My cards</h2>
           <span className="panel__sub">
-            {cards.length} cards · total {money(cards.reduce((s, c) => s + c.balance, 0))}
+            {cards.length} cards · total {money(totalBalance)}
           </span>
         </div>
         <button type="button" className="pill-btn pill-btn--dark">
@@ -135,30 +131,30 @@ function Showcase({ active, setActive }) {
           type="button"
           className="carousel__nav is-prev"
           aria-label="Previous card"
-          onClick={() => go(active - 1)}
+          onClick={() => showCard(activeIndex - 1)}
         >
           <ChevronLeft size={18} />
         </button>
         {cards.map((c, i) => {
-          let off = i - active
-          if (off > cards.length / 2) off -= cards.length
-          if (off < -cards.length / 2) off += cards.length
+          const offset = carouselOffset(i, activeIndex, cards.length)
+          const isActive = offset === 0
           return (
-            <CardArt
+            <PaymentCard
               key={c.id}
               card={c}
-              flipped={i === active && flipped}
-              className={off === 0 ? 'is-active' : ''}
-              style={{
-                transform: `translateX(calc(-50% + ${off * 64}%)) scale(${1 - Math.abs(off) * 0.16})`,
-                zIndex: 10 - Math.abs(off),
-                opacity: Math.abs(off) > 1 ? 0 : 1 - Math.abs(off) * 0.45,
-              }}
-              onClick={() => (off === 0 ? setFlipped((f) => !f) : go(i))}
+              flipped={isActive && flipped}
+              className={isActive ? 'is-active' : ''}
+              style={carouselStyle(offset)}
+              onClick={() => (isActive ? setFlipped((f) => !f) : showCard(i))}
             />
           )
         })}
-        <button type="button" className="carousel__nav is-next" aria-label="Next card" onClick={() => go(active + 1)}>
+        <button
+          type="button"
+          className="carousel__nav is-next"
+          aria-label="Next card"
+          onClick={() => showCard(activeIndex + 1)}
+        >
           <ChevronRight size={18} />
         </button>
       </div>
@@ -168,16 +164,17 @@ function Showcase({ active, setActive }) {
           <button
             key={c.id}
             type="button"
-            className={i === active ? 'is-active' : ''}
+            className={i === activeIndex ? 'is-active' : ''}
             aria-label={`Show ${c.label}`}
-            onClick={() => go(i)}
+            aria-current={i === activeIndex}
+            onClick={() => showCard(i)}
           />
         ))}
       </div>
 
       <div className="card-actions">
-        {actions.map(({ id, icon: Icon, label, on, run }) => (
-          <button key={id} type="button" className={on ? 'is-on' : ''} onClick={run}>
+        {quickActions.map(({ id, icon: Icon, label, isOn, run }) => (
+          <button key={id} type="button" className={isOn ? 'is-on' : ''} onClick={run}>
             <span>
               <Icon size={17} strokeWidth={1.7} />
             </span>
@@ -189,36 +186,39 @@ function Showcase({ active, setActive }) {
   )
 }
 
-function Ring({ value, max }) {
-  const p = Math.min(1, value / max)
-  const shown = useCountUp(p)
-  const r = 58
-  const c = 2 * Math.PI * r
+/* ---------- Monthly limit ---------- */
+
+const RING_RADIUS = 58
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+
+function LimitRing({ value, max }) {
+  const ratio = Math.min(1, value / max)
+  const shown = useCountUp(ratio)
   return (
     <svg className="ring" width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
-      <circle cx="75" cy="75" r={r} className="ring__track" />
+      <circle cx="75" cy="75" r={RING_RADIUS} className="ring__track" />
       <circle
         cx="75"
         cy="75"
-        r={r}
+        r={RING_RADIUS}
         className="ring__value"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - shown)}
-        stroke={p > 0.85 ? '#ec8bec' : '#bfe1fb'}
+        strokeDasharray={RING_CIRCUMFERENCE}
+        strokeDashoffset={RING_CIRCUMFERENCE * (1 - shown)}
+        stroke={ratio > LIMIT_WARN_RATIO ? palette.pink : palette.blue}
       />
     </svg>
   )
 }
 
-function Limit({ card }) {
-  const { act } = useStore()
+function MonthlyLimit({ card }) {
+  const { actions } = useStore()
   return (
     <section className="card panel area-limit">
       <div className="panel__head">
         <h2 className="panel__title">Monthly limit</h2>
       </div>
       <div className="limit__ring">
-        <Ring value={card.spent} max={card.limit} />
+        <LimitRing value={card.spent} max={card.limit} />
         <span className="limit__center">
           <b>
             <CountUp value={pct(card.spent, card.limit)} suffix="%" />
@@ -232,26 +232,19 @@ function Limit({ card }) {
       <input
         type="range"
         className="range"
-        min={500}
-        max={10000}
-        step={100}
+        {...LIMIT_RANGE}
         value={card.limit}
         aria-label="Monthly limit"
-        onChange={(e) => act('cardLimit', { id: card.id, limit: Number(e.target.value) })}
+        onChange={(e) => actions.setCardLimit(card.id, Number(e.target.value))}
       />
     </section>
   )
 }
 
-const SETTINGS = [
-  { key: 'online', label: 'Online payments', hint: 'Shops and subscriptions', icon: ShoppingBag },
-  { key: 'contactless', label: 'Contactless', hint: 'Tap to pay in stores', icon: Nfc },
-  { key: 'atm', label: 'ATM withdrawals', hint: 'Cash from any ATM', icon: Landmark },
-  { key: 'international', label: 'International', hint: 'Payments abroad', icon: Globe },
-]
+/* ---------- Settings ---------- */
 
-function Settings({ card }) {
-  const { act } = useStore()
+function CardSettings({ card }) {
+  const { actions } = useStore()
   return (
     <section className="card panel area-settings">
       <div className="panel__head">
@@ -263,7 +256,7 @@ function Settings({ card }) {
         </div>
       </div>
       <ul className="settings-list">
-        {SETTINGS.map(({ key, label, hint, icon: Icon }, i) => (
+        {CARD_SETTINGS.map(({ key, label, hint, icon: Icon }, i) => (
           <li key={key} style={{ '--i': i }}>
             <span className="settings-list__icon">
               <Icon size={16} strokeWidth={1.7} />
@@ -275,7 +268,7 @@ function Settings({ card }) {
             <Toggle
               checked={card.settings[key]}
               label={label}
-              onChange={() => act('cardSetting', { id: card.id, key })}
+              onChange={() => actions.toggleCardSetting(card.id, key)}
             />
           </li>
         ))}
@@ -284,29 +277,31 @@ function Settings({ card }) {
   )
 }
 
-function Activity({ card }) {
+/* ---------- Activity ---------- */
+
+function CardActivity({ card }) {
   const { state } = useStore()
-  const list = state.transactions.filter((t) => t.card === card.id)
-  const spent = list.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0)
+  const activity = state.transactions.filter((tx) => tx.card === card.id)
+
   return (
     <section className="card panel area-activity">
       <div className="panel__head">
         <div className="panel__heading">
           <h2 className="panel__title">Card activity</h2>
           <span className="panel__sub">
-            •{card.last4} · {money(spent)} spent
+            •{card.last4} · {money(sumSpending(activity))} spent
           </span>
         </div>
       </div>
       <ul className="mini-list scroll" key={card.id}>
-        {list.map((t, i) => (
-          <li key={t.id} style={{ '--i': Math.min(i, 10) }}>
-            <TxIcon tx={t} size={36} />
+        {activity.map((tx, i) => (
+          <li key={tx.id} style={{ '--i': Math.min(i, MAX_STAGGER) }}>
+            <TransactionIcon item={tx} size={36} />
             <span className="mini-list__meta">
-              <strong>{t.name}</strong>
-              <small>{txDate(t.date)}</small>
+              <strong>{tx.name}</strong>
+              <small>{txDate(tx.date)}</small>
             </span>
-            <b className={t.amount > 0 ? 'is-in' : ''}>{signedMoney(t.amount)}</b>
+            <b className={tx.amount > 0 ? 'is-in' : ''}>{signedMoney(tx.amount)}</b>
           </li>
         ))}
       </ul>
@@ -316,14 +311,15 @@ function Activity({ card }) {
 
 export default function Cards() {
   const { state } = useStore()
-  const [active, setActive] = useState(0)
-  const card = state.cards[active]
+  const [activeIndex, setActiveIndex] = useState(0)
+  const card = state.cards[activeIndex]
+
   return (
     <div className="grid grid--cards">
-      <Showcase active={active} setActive={setActive} />
-      <Limit card={card} />
-      <Settings card={card} />
-      <Activity card={card} />
+      <Showcase activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} />
+      <MonthlyLimit card={card} />
+      <CardSettings card={card} />
+      <CardActivity card={card} />
     </div>
   )
 }

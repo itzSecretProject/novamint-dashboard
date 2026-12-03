@@ -1,41 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
+import { navItems } from '../data'
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-/** Animates a number from 0 (on mount) or from its previous value (on change). */
+const easeOutQuart = (t) => 1 - (1 - t) ** 4
+
+/**
+ * Animates a number from 0 (on mount) or from its previous value (on change).
+ * With reduced motion enabled it simply returns `target`.
+ */
 export function useCountUp(target, duration = 1100) {
-  const [value, setValue] = useState(() => (reducedMotion() ? target : 0))
-  const from = useRef(reducedMotion() ? target : 0)
+  const animate = !prefersReducedMotion()
+  const [value, setValue] = useState(animate ? 0 : target)
+  const from = useRef(animate ? 0 : target)
 
   useEffect(() => {
-    if (reducedMotion()) {
+    if (!animate) {
       from.current = target
-      setValue(target)
       return undefined
     }
     const start = performance.now()
     const begin = from.current
-    let raf
+    let frame
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - t, 4)
-      const v = begin + (target - begin) * eased
-      from.current = v
-      setValue(v)
-      if (t < 1) raf = requestAnimationFrame(tick)
+      const progress = Math.min(1, (now - start) / duration)
+      const next = begin + (target - begin) * easeOutQuart(progress)
+      from.current = next
+      setValue(next)
+      if (progress < 1) frame = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, duration])
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [animate, target, duration])
 
-  return value
+  return animate ? value : target
 }
 
-const ROUTES = ['home', 'analytics', 'transactions', 'payment', 'plan', 'cards']
+const ROUTES = navItems.map((item) => item.id)
+const DEFAULT_ROUTE = ROUTES[0]
 
 const readHash = () => {
-  const r = window.location.hash.replace(/^#\/?/, '')
-  return ROUTES.includes(r) ? r : 'home'
+  const route = window.location.hash.replace(/^#\/?/, '')
+  return ROUTES.includes(route) ? route : DEFAULT_ROUTE
 }
 
 /** Tiny hash router so the site works on GitHub Pages without server config. */
@@ -53,7 +59,7 @@ export function useHashRoute() {
 }
 
 export const navigate = (route) => {
-  window.location.hash = route === 'home' ? '/' : `/${route}`
+  window.location.hash = route === DEFAULT_ROUTE ? '/' : `/${route}`
 }
 
 /** Layout size (unaffected by CSS zoom) of an element. */
@@ -63,12 +69,12 @@ export function useSize() {
   useEffect(() => {
     const el = ref.current
     if (!el) return undefined
-    const ro = new ResizeObserver(([entry]) => {
+    const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       setSize({ width: Math.round(width), height: Math.round(height) })
     })
-    ro.observe(el)
-    return () => ro.disconnect()
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
   return [ref, size]
 }
@@ -78,15 +84,17 @@ export function useDismiss(open, onClose) {
   const ref = useRef(null)
   useEffect(() => {
     if (!open) return undefined
-    const onDown = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) onClose()
+    const onPointerDown = (event) => {
+      if (ref.current && !ref.current.contains(event.target)) onClose()
     }
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
     }
   }, [open, onClose])
   return ref

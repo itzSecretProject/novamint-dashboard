@@ -1,0 +1,75 @@
+/* Page shell, scaled frame and the per-page grid templates. */
+
+/* ---------- page + frame ---------- */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.frame {
+  width: 1100px;
+  flex: none;
+  padding: 18px 19px 20px 18px;
+  background: var(--frame);
+  border-radius: 18px;
+  box-shadow: 0 40px 120px -40px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- grid ---------- */
+
+.grid {
+  margin-top: 20px;
+  height: 670px;
+  display: grid;
+  column-gap: 11px;
+  row-gap: 10px;
+}
+
+.grid--home {
+  grid-template-columns: 262px 209px 209px 350px;
+  grid-template-rows: 100px 100px 139px 84px 69px 128px;
+  column-gap: 11px;
+  row-gap: 10px;
+  grid-template-areas:
+    'income   balance balance tx'
+    'expense  balance balance tx'
+    'spending goal    savings tx'
+    'spending budget  budget  tx'
+    'spending budget  budget  visa'
+    'quick    budget  budget  visa';
+}
+
+.area-income {
+  grid-area: income;
+}
+.area-expense {
+  grid-area: expense;
+}
+.area-balance {
+  grid-area: balance;
+}
+.area-tx {
+  grid-area: tx;
+}
+.area-spending {
+  grid-area: spending;
+}
+.area-goal {
+  grid-area: goal;
+}
+.area-savings {
+  grid-area: savings;
+}
+.area-budget {
+  grid-area: budget;
+}
+.area-visa {
+  grid-area: visa;
+}
+.area-quick {
+  grid-area: quick;
+}

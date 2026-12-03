@@ -1,20 +1,38 @@
 import { Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ColumnChart, LineChart, Progress } from '../components/charts'
-import { ArrowButton, Money, Tabs, TxIcon } from '../components/ui'
-import { cashflow, palette, spending, stats, weekly } from '../data'
+import { ArrowButton, Tabs } from '../components/controls'
+import { Money } from '../components/Money'
+import { StatCard } from '../components/StatCard'
+import { TransactionIcon } from '../components/TransactionIcon'
+import { cashflow, kpis, netWorthChange, palette, spending, stats, weekly, weeklyChange } from '../data'
 import { money } from '../lib/format'
 import { navigate } from '../lib/hooks'
-import { useStore } from '../store'
-import { StatCard } from './Home'
+import { topMerchants } from '../lib/transactions'
+import { useStore } from '../store/context'
 
-const kFormat = (v, axis) => (axis ? (v ? `${v.toFixed(v % 1 ? 1 : 0)}K` : '0') : `$${v.toFixed(2)}K`)
+const CASHFLOW_RANGES = [
+  ['6', '6M'],
+  ['12', '12M'],
+]
+
+const CASHFLOW_SERIES = [
+  { key: 'income', label: 'Income', color: palette.blue, area: true },
+  { key: 'expense', label: 'Expenses', color: palette.pink },
+]
+
+/** Cash-flow values are in thousands: axis ticks read `2.5K`, tooltips `$2.50K`. */
+function formatThousands(value, isAxis) {
+  if (!isAxis) return `$${value.toFixed(2)}K`
+  if (value === 0) return '0'
+  return `${value.toFixed(value % 1 ? 1 : 0)}K`
+}
 
 function CashFlow() {
   const [range, setRange] = useState('12')
   const data = cashflow.slice(-Number(range))
-  const last = data[data.length - 1]
-  const net = (last.income - last.expense) * 1000
+  const latest = data.at(-1)
+  const netThisMonth = (latest.income - latest.expense) * 1000
 
   return (
     <section className="card panel area-flow">
@@ -22,24 +40,16 @@ function CashFlow() {
         <div className="panel__heading">
           <h2 className="panel__title">Cash flow</h2>
           <span className="panel__sub">
-            Net this month <b className="is-up">+{money(net, { decimals: 0 })}</b>
+            Net this month <b className="is-up">+{money(netThisMonth, { decimals: 0 })}</b>
           </span>
         </div>
         <div className="panel__tools">
-          <span className="key">
-            <i style={{ background: palette.blue }} /> Income
-          </span>
-          <span className="key">
-            <i style={{ background: palette.pink }} /> Expenses
-          </span>
-          <Tabs
-            value={range}
-            onChange={setRange}
-            options={[
-              ['6', '6M'],
-              ['12', '12M'],
-            ]}
-          />
+          {CASHFLOW_SERIES.map((series) => (
+            <span key={series.key} className="key">
+              <i style={{ background: series.color }} /> {series.label}
+            </span>
+          ))}
+          <Tabs value={range} onChange={setRange} options={CASHFLOW_RANGES} />
         </div>
       </div>
       <LineChart
@@ -47,19 +57,20 @@ function CashFlow() {
         className="panel__fill"
         data={data}
         xKey="m"
-        format={kFormat}
-        series={[
-          { key: 'income', label: 'Income', color: palette.blue, area: true },
-          { key: 'expense', label: 'Expenses', color: palette.pink },
-        ]}
+        format={formatThousands}
+        series={CASHFLOW_SERIES}
       />
     </section>
   )
 }
 
+/** The largest category (~40%) should fill most, not all, of its bar. */
+const CATEGORY_SCALE_MAX = 45
+
 function Categories() {
   const total = stats.expense.value
   const rows = [...spending.segments].sort((a, b) => b.pct - a.pct)
+
   return (
     <section className="card panel area-cat">
       <div className="panel__head">
@@ -69,16 +80,16 @@ function Categories() {
       <p className="panel__sub">Spent in November</p>
       <Money value={total} className="money--flow cat__total" />
       <ul className="cat-list">
-        {rows.map((s, i) => (
-          <li key={s.id} style={{ '--i': i }}>
+        {rows.map((segment, i) => (
+          <li key={segment.id} style={{ '--i': i }}>
             <div className="cat-list__top">
               <span>
-                <i style={{ background: s.color }} />
-                {s.label}
+                <i style={{ background: segment.color }} />
+                {segment.label}
               </span>
-              <b>{money((s.pct / 100) * total)}</b>
+              <b>{money((segment.pct / 100) * total)}</b>
             </div>
-            <Progress value={s.pct} max={45} color={s.color} />
+            <Progress value={segment.pct} max={CATEGORY_SCALE_MAX} color={segment.color} />
           </li>
         ))}
       </ul>
@@ -87,37 +98,30 @@ function Categories() {
 }
 
 function Weekly() {
-  const total = weekly.reduce((t, d) => t + d.v, 0)
+  const total = weekly.reduce((sum, day) => sum + day.v, 0)
+  // spending going down is the good direction, so it gets the "up" colour
+  const improved = weeklyChange < 0
+  const changeLabel = `${improved ? '−' : '+'}${Math.abs(weeklyChange)}%`
+
   return (
     <section className="card panel area-week">
       <div className="panel__head">
         <div className="panel__heading">
           <h2 className="panel__title">This week</h2>
           <span className="panel__sub">
-            {money(total)} spent · <b className="is-up">−8%</b> vs last week
+            {money(total)} spent · <b className={improved ? 'is-up' : 'is-down'}>{changeLabel}</b> vs last week
           </span>
         </div>
         <ArrowButton label="Open transactions" to="transactions" className="is-static" />
       </div>
-      <ColumnChart data={weekly} xKey="d" yKey="v" format={(v) => money(v)} />
+      <ColumnChart data={weekly} xKey="d" yKey="v" format={(value) => money(value)} />
     </section>
   )
 }
 
 function Merchants() {
   const { state } = useStore()
-  const top = useMemo(() => {
-    const map = new Map()
-    state.transactions
-      .filter((t) => t.amount < 0)
-      .forEach((t) => {
-        const m = map.get(t.name) ?? { tx: t, total: 0, count: 0 }
-        m.total += -t.amount
-        m.count += 1
-        map.set(t.name, m)
-      })
-    return [...map.values()].sort((a, b) => b.total - a.total).slice(0, 4)
-  }, [state.transactions])
+  const merchants = useMemo(() => topMerchants(state.transactions), [state.transactions])
 
   return (
     <section className="card panel area-merch">
@@ -125,16 +129,16 @@ function Merchants() {
         <h2 className="panel__title">Top merchants</h2>
       </div>
       <ul className="mini-list scroll">
-        {top.map((m, i) => (
-          <li key={m.tx.name} style={{ '--i': i }}>
-            <TxIcon tx={m.tx} size={34} />
+        {merchants.map(({ sample, total, count }, i) => (
+          <li key={sample.name} style={{ '--i': i }}>
+            <TransactionIcon item={sample} size={34} />
             <span className="mini-list__meta">
-              <strong>{m.tx.name}</strong>
+              <strong>{sample.name}</strong>
               <small>
-                {m.count} payment{m.count > 1 ? 's' : ''}
+                {count} payment{count === 1 ? '' : 's'}
               </small>
             </span>
-            <b>{money(m.total)}</b>
+            <b>{money(total)}</b>
           </li>
         ))}
       </ul>
@@ -165,10 +169,10 @@ export default function Analytics() {
   const { state } = useStore()
   return (
     <div className="grid grid--analytics">
-      <StatCard title="Net worth" value={state.balance} change={10} trend="up" />
-      <StatCard title="Income" value={4812} change={8} trend="up" />
-      <StatCard title="Expenses" value={2604} change={13} trend="down" />
-      <StatCard title="Saved" value={2208} change={21} trend="up" />
+      <StatCard title="Net worth" value={state.balance} change={netWorthChange} trend="up" />
+      {kpis.map(({ id, ...kpi }) => (
+        <StatCard key={id} {...kpi} />
+      ))}
       <CashFlow />
       <Categories />
       <Weekly />

@@ -1,0 +1,58 @@
+/* Design tokens and element resets. */
+
+:root {
+  --page: #151413;
+  --frame: #050302;
+  --card: #1f1d1b;
+  --card-raised: #312f30;
+  --line: #2a2928;
+  --text: #f3f1ef;
+  --muted: #9b9896;
+  --dim: #77736f;
+  --radius: 20px;
+  font-family:
+    'Google Sans',
+    'Product Sans',
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--text);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+}

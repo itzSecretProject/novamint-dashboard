@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "oxlint",
     "preview": "vite preview",
-    "format": "prettier --write src"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint src",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src",
+    "check": "npm run format:check && npm run lint && npm test"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",
@@ -22,7 +26,8 @@
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
     "prettier": "^3.10.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
-  "description": "Novamint — dark finance dashboard built with React + Vite"
+  "description": "Dark personal-finance dashboard built with React and Vite"
 }
