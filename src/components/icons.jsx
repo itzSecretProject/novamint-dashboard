@@ -1,4 +1,20 @@
-import { siApple, siChase, siVisa } from 'simple-icons'
+import {
+  siAirbnb,
+  siApple,
+  siChase,
+  siMcdonalds,
+  siNetflix,
+  siNike,
+  siShell,
+  siSpotify,
+  siStarbucks,
+  siUber,
+  siUbereats,
+  siUpwork,
+  siVisa,
+  siYoutube,
+  siZara,
+} from 'simple-icons'
 
 const stroke = {
   fill: 'none',
@@ -172,10 +188,36 @@ export const brandIcons = {
     </Svg>
   ),
   chase: brandPath(siChase),
+  netflix: brandPath(siNetflix),
+  spotify: brandPath(siSpotify),
+  uber: brandPath(siUber),
+  ubereats: brandPath(siUbereats),
+  starbucks: brandPath(siStarbucks),
+  shell: brandPath(siShell),
+  zara: brandPath(siZara),
+  airbnb: brandPath(siAirbnb),
+  upwork: brandPath(siUpwork),
+  mcdonalds: brandPath(siMcdonalds),
+  nike: brandPath(siNike),
+  youtube: brandPath(siYoutube),
 }
 
 export const VisaLogo = ({ height = 18 }) => (
   <svg height={height} viewBox="0 8.12 24 7.76" aria-label="Visa" role="img">
     <path d={siVisa.path} fill="#fff" />
+  </svg>
+)
+
+export const MastercardLogo = ({ height = 22 }) => (
+  <svg height={height} viewBox="0 0 38 24" aria-label="Mastercard" role="img">
+    <circle cx="13" cy="12" r="10" fill="#eb001b" />
+    <circle cx="25" cy="12" r="10" fill="#f79e1b" />
+    <path d="M19 4a10 10 0 0 1 0 16 10 10 0 0 1 0-16Z" fill="#ff5f00" />
+  </svg>
+)
+
+export const VisaMark = ({ height = 18, color = '#fff' }) => (
+  <svg height={height} viewBox="0 8.12 24 7.76" aria-label="Visa" role="img">
+    <path d={siVisa.path} fill={color} />
   </svg>
 )

@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
-import {
-  Budget,
-  GoalCard,
-  QuickTransfer,
-  SavingsCard,
-  StatCard,
-  TopSpending,
-  TotalBalance,
-  Transactions,
-  VisaCard,
-} from './components/Widgets'
+import { Toast } from './components/ui'
+import { useHashRoute } from './lib/hooks'
+import Analytics from './pages/Analytics'
+import Cards from './pages/Cards'
+import Home from './pages/Home'
+import Payment from './pages/Payment'
+import Plan from './pages/Plan'
+import Transactions from './pages/Transactions'
+import { StoreProvider } from './store'
 
 // The dashboard is laid out at the mockup's native 1100px width and scaled
 // to the viewport, so every proportion stays identical on any desktop size.
 const BASE_WIDTH = 1100
 const MOBILE_BREAKPOINT = 760
+
+const pages = {
+  home: Home,
+  analytics: Analytics,
+  transactions: Transactions,
+  payment: Payment,
+  plan: Plan,
+  cards: Cards,
+}
 
 function useLayout() {
   const get = () => {
@@ -35,24 +42,18 @@ function useLayout() {
 
 export default function App() {
   const { mobile, scale } = useLayout()
+  const route = useHashRoute()
+  const Page = pages[route]
 
   return (
-    <main className={`page${mobile ? ' is-mobile' : ''}`}>
-      <div className="frame" style={mobile ? undefined : { zoom: scale }}>
-        <Header />
-        <div className="grid">
-          <StatCard kind="income" />
-          <StatCard kind="expense" />
-          <TotalBalance />
-          <Transactions />
-          <TopSpending />
-          <GoalCard />
-          <SavingsCard />
-          <Budget />
-          <VisaCard />
-          <QuickTransfer />
+    <StoreProvider>
+      <main className={`page${mobile ? ' is-mobile' : ''}`}>
+        <div className="frame" style={mobile ? undefined : { zoom: scale }}>
+          <Header route={route} />
+          <Page key={route} />
         </div>
-      </div>
-    </main>
+        <Toast />
+      </main>
+    </StoreProvider>
   )
 }
